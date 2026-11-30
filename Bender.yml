@@ -15,7 +15,7 @@ dependencies:
   apb:                  { git: "https://github.com/pulp-platform/apb.git",                 version: 0.2.4  }
   obi:                  { git: "https://github.com/pulp-platform/obi.git",                 version: 0.1.7  }
   obi_peripherals:      { git: "https://github.com/pulp-platform/obi_peripherals.git",     rev: 21ee04d    } # UART
-  idma:                 { git: "https://github.com/pulp-platform/iDMA.git",                version: 0.6.5  } # croc adds rw_obi backend in rtl/idma
+  relidma:              { git: "https://iis-git.ee.ethz.ch/space-pulp/relidma.git",        rev: dcamma/dora } # replaces iDMA; provides the rw_obi backend and croc_idma
   axi:                  { git: "https://github.com/pulp-platform/axi.git",                 version: 0.39.1 } # rtl/idma/idma_rw_obi.sv includes axi/typedef.svh
   cve2:                 { path: "rtl/cve2" } # vendored: upstream CVE2 has no Bender.yml
 
@@ -38,8 +38,7 @@ sources:
   - target: not(netlist_yosys)
     files:
       # Level 1
-      - rtl/idma/idma_rw_obi.sv
-      - rtl/croc_idma.sv
+      - rtl/idma/idma_axis_read.sv
       - rtl/core_wrap.sv
       - rtl/bootrom/croc_bootrom.sv
       - rtl/soc_ctrl/soc_ctrl_regs.sv
