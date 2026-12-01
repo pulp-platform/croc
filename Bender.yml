@@ -14,7 +14,7 @@ dependencies:
   tech_cells_generic:   { git: "https://github.com/pulp-platform/tech_cells_generic.git",  version: 0.2.13 }
   apb:                  { git: "https://github.com/pulp-platform/apb.git",                 version: 0.2.4  }
   obi:                  { git: "https://github.com/pulp-platform/obi.git",                 version: 0.1.7  }
-  obi_peripherals:      { git: "https://github.com/pulp-platform/obi_peripherals.git",     rev: 21ee04d    } # UART
+  obi_peripherals:      { git: "https://github.com/pulp-platform/obi_peripherals.git",     rev: dcamma/dora    } # UART
   relidma:              { git: "https://iis-git.ee.ethz.ch/space-pulp/relidma.git",        rev: dcamma/dora } # replaces iDMA; provides the rw_obi backend and croc_idma
   axi:                  { git: "https://github.com/pulp-platform/axi.git",                 version: 0.39.1 } # rtl/idma/idma_rw_obi.sv includes axi/typedef.svh
   cve2:                 { path: "rtl/cve2" } # vendored: upstream CVE2 has no Bender.yml
