@@ -5,13 +5,9 @@
 // Authors:
 // - Roberto Neri <roberto.neri9@unibo.it>
 
-// Directed check of the bootrom trap wrapper.
 //
 // The interrupted code holds known values in all 16 caller-saved registers (ra, t0-t6, a0-a7) and
-// spins until a timer interrupt has been taken. The bootrom wrapper itself overwrites ra, t0, t1
-// and a0, and the C handler overwrites all of them, as any compiled handler may. Only the wrapper
-// can bring them back, so every value must be intact after the interrupt. The old wrapper, which
-// saved only the RV32E set (ra, t0-t2, a0-a5), loses t3-t6, a6 and a7.
+// spins until a timer interrupt has been taken.
 
 #include "util.h"
 #include "obi_timer.h"
@@ -27,7 +23,7 @@ void croc_interrupt_handler(uint32_t cause) {
         obi_timer_clear_expired();
         irq_n++;
     }
-    // What a compiled handler is allowed to do with the caller-saved registers
+
     asm volatile("li ra, 0xbad00001\n"
                  "li t0, 0xbad00005\n"
                  "li t1, 0xbad00006\n"
@@ -77,9 +73,7 @@ int main() {
     uint32_t bad = 0, lost = 0;
     for (int round = 0; round < ROUNDS; round++) {
         uint32_t got[NREGS], start, now, left;
-        // Known values in all 16 registers, wait until the interrupt count changes, then store the
-        // 16 registers as they are after the interrupt. All caller-saved registers are clobbered,
-        // so the compiler puts the operands (count, pointers, spin limit) in s registers.
+        // Wait until the interrupt count changes, then store the registers as they are after the interrupt.
         asm volatile("li   ra, 0x13570001\n"
                      "li   t0, 0x13570005\n"
                      "li   t1, 0x13570006\n"

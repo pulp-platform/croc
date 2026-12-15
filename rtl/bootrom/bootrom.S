@@ -97,8 +97,6 @@ _eoc:
 # Saves the 16 caller-saved registers of the RV32I ABI (ra, t0-t6, a0-a7),
 # reads mcause, dispatches to interrupt/exception handler in SRAM via
 # function pointer table.
-# Assumes RV32I (RV32E = 0 in core_wrap.sv): t3-t6, a6 and a7 do not exist
-# on RV32E and would raise an illegal instruction exception here.
 # -----------------------------------------------------------------------------
 .org 0x200
 _trap_handler_wrapper:
