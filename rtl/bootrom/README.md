@@ -112,7 +112,7 @@ Because the trap handler itself is in ROM (immutable), user programs provide the
 
 When a trap fires:
 
-1. `_trap_handler_wrapper` saves the 10 caller-saved registers onto the stack.
+1. `_trap_handler_wrapper` saves the caller-saved registers onto the stack: `ra`, `t0`-`t2`, `a0`-`a5`, plus `a6`, `a7`, `t3`-`t6` if `misa.I` is set (RV32E has no `x16`-`x31`).
 2. It reads `mcause`: MSB=1 means interrupt, MSB=0 means exception.
 3. It loads the appropriate function pointer from the SRAM table and calls it,
    passing the interrupt ID (with MSB stripped) in `a0`.

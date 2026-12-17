@@ -76,49 +76,67 @@ module bootrom #(
     };
 
     // Contiguous block starting at 0x02000200: _trap_handler_wrapper
-    localparam int unsigned TrapHandlerRomWords = 22;
+    localparam int unsigned TrapHandlerRomWords = 31;
     localparam logic [31:0] TrapHandlerRom [TrapHandlerRomWords] = '{
         // <_trap_handler_wrapper>
-        32'hFB010113, // 0x02000200: addi sp,sp,-80
-        32'h04112423, // 0x02000204: sw ra,72(sp)
-        32'h04512023, // 0x02000208: sw t0,64(sp)
-        32'h02612C23, // 0x0200020C: sw t1,56(sp)
+        32'hFC010113, // 0x02000200: addi sp,sp,-64
+        32'h02112E23, // 0x02000204: sw ra,60(sp)
+        32'h02512C23, // 0x02000208: sw t0,56(sp)
+        32'h02612A23, // 0x0200020C: sw t1,52(sp)
         32'h02712823, // 0x02000210: sw t2,48(sp)
-        32'h02A12423, // 0x02000214: sw a0,40(sp)
-        32'h02B12023, // 0x02000218: sw a1,32(sp)
-        32'h00C12C23, // 0x0200021C: sw a2,24(sp)
-        32'h00D12823, // 0x02000220: sw a3,16(sp)
-        32'h00E12423, // 0x02000224: sw a4,8(sp)
-        32'h00F12023, // 0x02000228: sw a5,0(sp)
-        32'h100002B7, // 0x0200022C: lui t0,0x10000
-        32'h34202573, // 0x02000230: csrr a0,mcause
-        32'h00054863, // 0x02000234: bltz a0,2000244 <_handle_interrupt>
-        32'h0042A303, // 0x02000238: lw t1,4(t0) # 10000004 <__global_pointer$+0xdffe4d4>
-        32'h000300E7, // 0x0200023C: jalr t1
-        32'h0C00006F, // 0x02000240: j 2000300 <_trap_exit>
-        32'h00151513, // 0x02000244: slli a0,a0,0x1
-        32'h00155513, // 0x02000248: srli a0,a0,0x1
-        32'h0082A303, // 0x0200024C: lw t1,8(t0)
-        32'h000300E7, // 0x02000250: jalr t1
-        32'h0AC0006F // 0x02000254: j 2000300 <_trap_exit>
+        32'h02A12623, // 0x02000214: sw a0,44(sp)
+        32'h02B12423, // 0x02000218: sw a1,40(sp)
+        32'h02C12223, // 0x0200021C: sw a2,36(sp)
+        32'h02D12023, // 0x02000220: sw a3,32(sp)
+        32'h00E12E23, // 0x02000224: sw a4,28(sp)
+        32'h00F12C23, // 0x02000228: sw a5,24(sp)
+        32'h301022F3, // 0x0200022C: csrr t0,misa
+        32'h1002F293, // 0x02000230: andi t0,t0,256
+        32'h00028E63, // 0x02000234: beqz t0,2000250 <_trap_handler_wrapper+0x50>
+        32'h01012A23, // 0x02000238: sw a6,20(sp)
+        32'h01112823, // 0x0200023C: sw a7,16(sp)
+        32'h01C12623, // 0x02000240: sw t3,12(sp)
+        32'h01D12423, // 0x02000244: sw t4,8(sp)
+        32'h01E12223, // 0x02000248: sw t5,4(sp)
+        32'h01F12023, // 0x0200024C: sw t6,0(sp)
+        32'h100002B7, // 0x02000250: lui t0,0x10000
+        32'h34202573, // 0x02000254: csrr a0,mcause
+        32'h00054863, // 0x02000258: bltz a0,2000268 <_handle_interrupt>
+        32'h0042A303, // 0x0200025C: lw t1,4(t0) # 10000004 <__global_pointer$+0xdffe4bc>
+        32'h000300E7, // 0x02000260: jalr t1
+        32'h09C0006F, // 0x02000264: j 2000300 <_trap_exit>
+        32'h00151513, // 0x02000268: slli a0,a0,0x1
+        32'h00155513, // 0x0200026C: srli a0,a0,0x1
+        32'h0082A303, // 0x02000270: lw t1,8(t0)
+        32'h000300E7, // 0x02000274: jalr t1
+        32'h0880006F // 0x02000278: j 2000300 <_trap_exit>
     };
 
     // Contiguous block starting at 0x02000300: _trap_exit
-    localparam int unsigned TrapExitRomWords = 12;
+    localparam int unsigned TrapExitRomWords = 21;
     localparam logic [31:0] TrapExitRom [TrapExitRomWords] = '{
         // <_trap_exit>
-        32'h04812083, // 0x02000300: lw ra,72(sp)
-        32'h04012283, // 0x02000304: lw t0,64(sp)
-        32'h03812303, // 0x02000308: lw t1,56(sp)
-        32'h03012383, // 0x0200030C: lw t2,48(sp)
-        32'h02812503, // 0x02000310: lw a0,40(sp)
-        32'h02012583, // 0x02000314: lw a1,32(sp)
-        32'h01812603, // 0x02000318: lw a2,24(sp)
-        32'h01012683, // 0x0200031C: lw a3,16(sp)
-        32'h00812703, // 0x02000320: lw a4,8(sp)
-        32'h00012783, // 0x02000324: lw a5,0(sp)
-        32'h05010113, // 0x02000328: addi sp,sp,80
-        32'h30200073 // 0x0200032C: mret
+        32'h301022F3, // 0x02000300: csrr t0,misa
+        32'h1002F293, // 0x02000304: andi t0,t0,256
+        32'h00028E63, // 0x02000308: beqz t0,2000324 <_trap_exit+0x24>
+        32'h01412803, // 0x0200030C: lw a6,20(sp)
+        32'h01012883, // 0x02000310: lw a7,16(sp)
+        32'h00C12E03, // 0x02000314: lw t3,12(sp)
+        32'h00812E83, // 0x02000318: lw t4,8(sp)
+        32'h00412F03, // 0x0200031C: lw t5,4(sp)
+        32'h00012F83, // 0x02000320: lw t6,0(sp)
+        32'h03C12083, // 0x02000324: lw ra,60(sp)
+        32'h03812283, // 0x02000328: lw t0,56(sp)
+        32'h03412303, // 0x0200032C: lw t1,52(sp)
+        32'h03012383, // 0x02000330: lw t2,48(sp)
+        32'h02C12503, // 0x02000334: lw a0,44(sp)
+        32'h02812583, // 0x02000338: lw a1,40(sp)
+        32'h02412603, // 0x0200033C: lw a2,36(sp)
+        32'h02012683, // 0x02000340: lw a3,32(sp)
+        32'h01C12703, // 0x02000344: lw a4,28(sp)
+        32'h01812783, // 0x02000348: lw a5,24(sp)
+        32'h04010113, // 0x0200034C: addi sp,sp,64
+        32'h30200073 // 0x02000350: mret
     };
 
     // --------------------------------------------------------------------------

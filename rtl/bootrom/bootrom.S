@@ -94,22 +94,33 @@ _eoc:
 
 # -----------------------------------------------------------------------------
 # Trap Handler Wrapper
-# Saves caller-saved registers, reads mcause,
-# dispatches to interrupt/exception handler in SRAM via function pointer table
+# Saves the caller-saved registers ra, t0-t2, a0-a5, plus a6-a7, t3-t6 if
+# misa.I is set (RV32E has no x16-x31). Then reads mcause and dispatches to
+# the interrupt/exception handler in SRAM via function pointer table.
 # -----------------------------------------------------------------------------
 .org 0x200
 _trap_handler_wrapper:
-  addi    sp, sp, -80
-  sw      ra, 72(sp)
-  sw      t0, 64(sp)
-  sw      t1, 56(sp)
+  addi    sp, sp, -64
+  sw      ra, 60(sp)
+  sw      t0, 56(sp)
+  sw      t1, 52(sp)
   sw      t2, 48(sp)
-  sw      a0, 40(sp)
-  sw      a1, 32(sp)
-  sw      a2, 24(sp)
-  sw      a3, 16(sp)
-  sw      a4,  8(sp)
-  sw      a5,  0(sp)
+  sw      a0, 44(sp)
+  sw      a1, 40(sp)
+  sw      a2, 36(sp)
+  sw      a3, 32(sp)
+  sw      a4, 28(sp)
+  sw      a5, 24(sp)
+  csrr    t0, misa
+  andi    t0, t0, 0x100 # t0 = misa.I
+  beqz    t0, 1f        # RV32E: skip x16-x31
+  sw      a6, 20(sp)
+  sw      a7, 16(sp)
+  sw      t3, 12(sp)
+  sw      t4,  8(sp)
+  sw      t5,  4(sp)
+  sw      t6,  0(sp)
+1:
 
   # Read trap cause
   # mcause[31] == 1 -> Interrupt
@@ -140,15 +151,25 @@ _handle_interrupt:
 # -----------------------------------------------------------------------------
 .org 0x300
 _trap_exit:
-  lw      ra, 72(sp)
-  lw      t0, 64(sp)
-  lw      t1, 56(sp)
+  csrr    t0, misa
+  andi    t0, t0, 0x100 # t0 = misa.I
+  beqz    t0, 1f        # RV32E: skip x16-x31
+  lw      a6, 20(sp)
+  lw      a7, 16(sp)
+  lw      t3, 12(sp)
+  lw      t4,  8(sp)
+  lw      t5,  4(sp)
+  lw      t6,  0(sp)
+1:
+  lw      ra, 60(sp)
+  lw      t0, 56(sp)
+  lw      t1, 52(sp)
   lw      t2, 48(sp)
-  lw      a0, 40(sp)
-  lw      a1, 32(sp)
-  lw      a2, 24(sp)
-  lw      a3, 16(sp)
-  lw      a4,  8(sp)
-  lw      a5,  0(sp)
-  addi    sp, sp, 80
+  lw      a0, 44(sp)
+  lw      a1, 40(sp)
+  lw      a2, 36(sp)
+  lw      a3, 32(sp)
+  lw      a4, 28(sp)
+  lw      a5, 24(sp)
+  addi    sp, sp, 64
   mret
